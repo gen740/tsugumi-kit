@@ -76,7 +76,7 @@ def run(input: Input) -> Output:
     return Output(listing=ListingT(
         nested=ChildT(file=artifact),
         files=[upload, item.file],
-        choiceType=Choice.File,
+        choice_type=Choice.File,
         choice=choice,
         value=params.offset + (item.value if isinstance(item, NumberT) else 20),
     ))

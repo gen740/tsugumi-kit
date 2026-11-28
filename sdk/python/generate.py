@@ -56,7 +56,7 @@ def python_schemas(schemas, destination):
     return names
 
 
-def field_member(name):
+def flatc_member(name):
     # Match flatc's CamelToSnake and ToCamelCase for Python object fields.
     snake = [name[0].lower()]
     for previous, char in zip(name, name[1:]):
@@ -70,6 +70,54 @@ def field_member(name):
         name = "_" + name[1].upper() + name[2:]
     name = name[0] + re.sub(r"_(.)", lambda m: m[1].upper(), name[1:])
     return name + "_" if keyword.iskeyword(name) else name
+
+
+def field_member(name):
+    # Object fields keep the schema's names. Leading double underscores would
+    # be mangled inside the class, so those keep flatc's spelling.
+    return flatc_member(name) if name.startswith("__") else name
+
+
+def schema_fields(schema):
+    # Map each table's and struct's object field from flatc's camelCase to
+    # the schema name where the two differ.
+    renames = {}
+    for obj in schema["objects"]:
+        fields = {flatc_member(field["name"]): field_member(field["name"])
+                  for field in obj.get("fields", [])}
+        fields = {camel: member for camel, member in fields.items() if camel != member}
+        if fields:
+            renames[obj["name"]] = fields
+    return renames
+
+
+def keep_field_names(path, short, fields):
+    # flatc's Python object API renames schema fields to camelCase. Rename the
+    # object class's attributes, constructor keywords and stub declarations
+    # back, so Card code uses the names written in the schema.
+    alternatives = "|".join(map(re.escape, sorted(fields, key=len, reverse=True)))
+    attribute = re.compile(rf"\bself\.({alternatives})\b")
+    keyword_ = re.compile(rf"(?<![.\w])({alternatives})(?![\w.])")
+    declaration = re.compile(rf"^(\s+)({alternatives})(?=:)")
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    inside = constructor = False
+    for index, line in enumerate(lines):
+        if not line.startswith((" ", "\t", "\n")):
+            inside = line.startswith(f"class {short}T(")
+            constructor = False
+            continue
+        if not inside:
+            continue
+        stripped = line.lstrip()
+        if stripped.startswith(("def ", "@")):
+            constructor = stripped.startswith("def __init__(")
+        line = attribute.sub(lambda m: "self." + fields[m[1]], line)
+        if constructor:
+            line = keyword_.sub(lambda m: fields[m[1]], line)
+        elif path.suffix == ".pyi":
+            line = declaration.sub(lambda m: m[1] + fields[m[2]], line)
+        lines[index] = line
+    path.write_text("".join(lines), encoding="utf-8")
 
 
 def generate_union_checks(schema, import_type, hidden):
@@ -348,6 +396,15 @@ def main(schemas, out, reflection):
             # Keep flatc's stubs and regenerate the runtime with deferred
             # imports so mutually recursive table types can load.
             subprocess.run(command, cwd=work, check=True)
+        # The port schemas include every type a Card reads or writes.
+        renames = {}
+        for side in ("_inputs.fbs", "_outputs.fbs"):
+            renames.update(schema_fields(reflect_schema(work / side, reflection)))
+        for name, fields in renames.items():
+            module = out.joinpath("python", *name.split("."))
+            for path in (module.with_suffix(".py"), module.with_suffix(".pyi")):
+                if path.exists():
+                    keep_field_names(path, module.name, fields)
         wire = out / "wire/Tsugumi"
         wire.mkdir(parents=True)
         for package in ("Card", "Data"):

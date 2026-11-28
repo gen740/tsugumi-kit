@@ -36,7 +36,34 @@ def _source_location(error):
     return None, 0
 
 
+def _chain(error):
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        yield error
+        error = error.__cause__ or (None if error.__suppress_context__ else error.__context__)
+
+
+def _report(error):
+    # The failure keeps one line; the Card's log keeps the whole traceback and
+    # what a failed command captured (subprocess.run(capture_output=True)).
+    try:
+        traceback.print_exception(error, file=sys.stderr)
+        for item in _chain(error):
+            for stream in ("stdout", "stderr"):
+                value = getattr(item, stream, None) if isinstance(item, Exception) else None
+                if isinstance(value, bytes):
+                    value = value.decode("utf-8", errors="backslashreplace")
+                if isinstance(value, str) and value:
+                    print(f"{type(item).__name__} {stream}:", file=sys.stderr)
+                    sys.stderr.write(value if value.endswith("\n") else value + "\n")
+        sys.stderr.flush()
+    except BaseException:
+        pass
+
+
 def _failure(error):
+    _report(error)
     failure = CardFailureT()
     failure.kind = FailureKind.worker_failed
     try:

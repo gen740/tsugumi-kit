@@ -23,7 +23,10 @@ def run(input: Input) -> Output:
     return Output(result=NumberT(value=sample.value + params.offset))
 ```
 
-The SDK uses FlatBuffers object types for schema tables. For a Merge with
+The SDK uses FlatBuffers object types for schema tables. Their fields and
+constructor keywords keep the schema's names: `total_revenue:ulong` is
+`SummaryT(total_revenue=...)` and `value.total_revenue`, and a union field
+`choice` has its tag in `choice_type`. For a Merge with
 multiple candidates, narrow the generated union with `isinstance`.
 A Collect port decodes to a `CollectedT` whose items contain schema IDs,
 and payload bytes. Output properties default to `None`.
@@ -32,6 +35,13 @@ Populate every `(required)` output. The generated `params` is a frozen
 Python uses the pinned flatc generator, which supports single union fields
 and vectors of tables. For a vector of union values, put the union in a
 table and use a vector of that table.
+
+An exception that ends `run` becomes the Card's failure: its type and
+message, with the line in `src/`. The full traceback goes to the Card's
+stderr, which is its log, followed by the `stdout` and `stderr` an
+exception carries, such as `subprocess.CalledProcessError` from
+`subprocess.run(..., capture_output=True, check=True)`. A command run
+without capturing writes to the same log directly.
 
 ## Artifacts
 

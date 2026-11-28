@@ -25,3 +25,7 @@ class Failure(Exception):
         self.source = source
         self.line = line
         self.cell = cell
+
+
+# Tracebacks name it as Card code imports it, not by its private package.
+Failure.__module__ = "tsugumi"
