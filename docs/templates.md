@@ -52,7 +52,7 @@ A template may include a `layout.bin` fragment (the FlatBuffers layout a project
 
 On copy, the core allocates fresh Card IDs and remaps references in the copied graph and layout. Copying the temperature pair twice should produce two independent pairs, each with its own internal wire. Connect ports at the boundary of each copy to the rest of your project.
 
-Project templates carry `tsugumi.json` and `tsugumi.lock`. The manifest writes all required project fields explicitly, including `formatVersion`, the project file format. Use templates whose format matches the format the Tsugumi release reads; the format changes only when the project files change, not with each release. The declaration
+Project templates carry `tsugumi.json` and `tsugumi.lock`. The manifest writes all required project fields explicitly. The declaration
 names nixpkgs and tsugumi-kit. The lock's `entries` list records each name,
 its declared URL, the resolved revision and the `narHash`. Project templates
 keep their Card definitions under `definitions/<id>/`. A project created
