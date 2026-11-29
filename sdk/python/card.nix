@@ -122,7 +122,6 @@ let
 
         cat > "$out/share/tsugumi/runtime.json" <<'EOF'
         ${builtins.toJSON {
-          version = 1;
           runtimes = [
             {
               name = "python";
