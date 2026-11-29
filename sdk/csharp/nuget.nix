@@ -1,4 +1,4 @@
-# Optional ABI 8-compatible offline NuGet restore.
+# Optional offline NuGet restore for Card ABI 0.
 {
   pkgs,
   name,
