@@ -176,9 +176,8 @@ event with its route and session, a timeout, or cancellation. A negative
 timeout waits without a deadline. Copy borrowed ABI bytes before the next
 receive on the same thread. The view effects are available between calls.
 Routes last until `route_unregister`, process exit or window close. A view
-stays open when its last route goes away and after its run ends. Only a Card
-ends a session: any Card that holds the session can close it, and a later run
-of the same Card opening the same view replaces it. A UI never closes a
+stays open when its last route goes away, until its run ends: a session ends
+when a Card that holds it closes it or when its run ends. A UI never closes a
 session; folding or minimizing a view in a UI only changes what that UI shows.
 A view that wants a close button sends a message to its Card, which calls
 `view_close`. Closing queues one close event for each live route and drops
