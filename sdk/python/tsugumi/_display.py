@@ -24,6 +24,8 @@ class ViewFlags(IntFlag):
     NONE = 0
     HIDE_CURSOR = 1
     LOCK_POINTER = 2
+    UNDECORATED = 4
+    PLACE = 8
 
 
 @dataclass(frozen=True)
@@ -46,12 +48,17 @@ def view_open(
     flags: int = ViewFlags.NONE,
     width: int = 0,
     height: int = 0,
+    x: float = 0,
+    y: float = 0,
 ) -> OpenedView:
-    """Open a declared view and return its 16-byte route and session."""
+    """Open a declared view and return its 16-byte route and session.
+
+    With ViewFlags.PLACE, x and y place a WINDOW: fractions 0..1 of the
+    visible area (0.5, 0.5 is centred)."""
     mode, flags, width, height = map(index, (mode, flags, width, height))
     if not all(0 <= field < 2**32 for field in (mode, flags, width, height)):
         raise ValueError("Expected unsigned 32-bit view mode, flags and dimensions")
-    return OpenedView(*_host.view_open(view, mode, flags, width, height))
+    return OpenedView(*_host.view_open(view, mode, flags, width, height, float(x), float(y)))
 
 
 WindowClosed = _host.WindowClosed

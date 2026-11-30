@@ -99,7 +99,7 @@ host seals created directories when the call returns.
 
 ## Effects
 
-`view_open(name, mode, flags, width, height)` returns a list with `route` and `session`.
+`view_open(name, mode, flags, width, height, x = 0, y = 0)` returns a list with `route` and `session`.
 Use `route_register(session)` and `route_unregister(route)` to manage routes.
 `view_close(session)` closes the window. If the window has closed,
 `route_register` signals a `tsugumi_window_closed` condition.
@@ -112,7 +112,7 @@ views. Local argument and encoding errors raise an R error before calling
 the host. If the host cannot accept the message, `send` raises
 `"display rejected"`.
 
-Combine `VIEW_HIDE_CURSOR` and `VIEW_LOCK_POINTER` with `bitwOr()`.
+Combine `VIEW_HIDE_CURSOR`, `VIEW_LOCK_POINTER`, `VIEW_UNDECORATED` and `VIEW_PLACE` with `bitwOr()`. With `VIEW_PLACE`, `x` and `y` place a window ([contract](sdk-contract.md)).
 The default flags value is `0L`.
 
 `recv(timeout_ms)` returns a list with `kind`, `route`, `session` and
@@ -137,7 +137,7 @@ view types.
 
 | Name | C signature |
 | --- | --- |
-| `view_open` | `int (const char* view, uint32_t mode, uint32_t flags, uint32_t width, uint32_t height, tsugumi_route* route, tsugumi_view_session* session)` |
+| `view_open` | `int (const char* view, uint32_t mode, uint32_t flags, uint32_t width, uint32_t height, float x, float y, tsugumi_route* route, tsugumi_view_session* session)` |
 | `view_close` | `int (const tsugumi_view_session* session)` |
 | `route_register` | `int (const tsugumi_view_session* session, tsugumi_route* route)` |
 | `route_unregister` | `int (const tsugumi_route* route)` |

@@ -10,7 +10,7 @@
 
 namespace {
 using OpenView = int (*)(const char*, uint32_t, uint32_t, uint32_t, uint32_t,
-                         tsugumi_route*, tsugumi_view_session*);
+                         float, float, tsugumi_route*, tsugumi_view_session*);
 using Send = int (*)(const tsugumi_view_session*, const uint8_t*, size_t);
 using Recv = int (*)(int64_t, tsugumi_view_event*);
 
@@ -41,7 +41,7 @@ extern "C" auto start_effects() -> SEXP {
     if (recv(-1, &event) == 0 && event.kind == 0) {
       tsugumi_route route{};
       tsugumi_view_session session{};
-      if (open_view("background", TSUGUMI_VIEW_PANEL, 0, 0, 0, &route,
+      if (open_view("background", TSUGUMI_VIEW_PANEL, 0, 0, 0, 0, 0, &route,
                     &session) == 0)
         send(&session, event.data.data, event.data.size);
     }

@@ -77,11 +77,21 @@ type ViewFlags uint32
 const (
 	HideCursor ViewFlags = 1 << iota
 	LockPointer
+	// Undecorated opens a Window without a title bar or frame.
+	Undecorated
+	// Place puts a Window at the x, y of ViewOpenAt.
+	Place
 )
 
 // ViewOpen opens a declared view and returns the opener's route and session.
 // Window mode can specify both dimensions in logical pixels or leave both zero.
 func ViewOpen(view string, mode ViewMode, flags ViewFlags, width, height uint32) (Route, ViewSession, error) {
+	return ViewOpenAt(view, mode, flags, width, height, 0, 0)
+}
+
+// ViewOpenAt is ViewOpen with the place of a Window: with the Place flag, x
+// and y are fractions 0..1 of the visible area (0.5, 0.5 is centred).
+func ViewOpenAt(view string, mode ViewMode, flags ViewFlags, width, height uint32, x, y float32) (Route, ViewSession, error) {
 	var route Route
 	var session ViewSession
 	if strings.IndexByte(view, 0) >= 0 {
@@ -90,6 +100,7 @@ func ViewOpen(view string, mode ViewMode, flags ViewFlags, width, height uint32)
 	name := C.CString(view)
 	defer C.free(unsafe.Pointer(name))
 	if C.tsugumi_go_view_open(name, C.uint32_t(mode), C.uint32_t(flags), C.uint32_t(width), C.uint32_t(height),
+		C.float(x), C.float(y),
 		bytesPointer(route[:]), bytesPointer(session[:])) != 0 {
 		return Route{}, ViewSession{}, fmt.Errorf("the host rejected the view open")
 	}

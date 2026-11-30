@@ -57,9 +57,13 @@ module Tsugumi
   # Return the opener's route and the new session as 16-byte Strings.
   HIDE_CURSOR = 1
   LOCK_POINTER = 2
+  UNDECORATED = 4
+  PLACE = 8
 
-  def self.view_open(view, mode = PANEL, flags = 0, width = 0, height = 0)
-    TsugumiHost.view_open(view, mode, flags, width, height)
+  # With PLACE, x and y place a WINDOW: fractions 0..1 of the visible area
+  # (0.5, 0.5 is centred).
+  def self.view_open(view, mode = PANEL, flags = 0, width = 0, height = 0, x = 0.0, y = 0.0)
+    TsugumiHost.view_open(view, mode, flags, width, height, Float(x), Float(y))
   end
 
   WindowClosed = TsugumiHost::WindowClosed

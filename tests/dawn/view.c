@@ -78,10 +78,18 @@ int32_t tsugumi_view_pointer(uint32_t kind, float x, float y, uint32_t buttons,
              : -1;
 }
 
+/* A key asks the host for what a view can ask: a notification, a drag
+ * region, a window size and a copy. */
 int32_t tsugumi_view_key(uint32_t kind, uint32_t code, uint32_t modifiers,
                          tsugumi_view_time at) {
-  return kind == TSUGUMI_DAWN_KEY_DOWN && code == 4 && modifiers == 0 &&
-                 at == epoch + 6
+  static const float title_bar[] = {0.0f, 0.0f, 640.0f, 32.0f};
+  if (kind != TSUGUMI_DAWN_KEY_DOWN || code != 4 || modifiers != 0 ||
+      at != epoch + 6)
+    return -1;
+  return tsugumi_view_notify("Done", "loss 0.25", "dekita") == 0 &&
+                 tsugumi_view_drag_regions(title_bar, 1) == 0 &&
+                 tsugumi_view_request_size(800, 600) == 0 &&
+                 tsugumi_view_copy("copied") == 0
              ? 0
              : -1;
 }

@@ -72,8 +72,10 @@ Both functions return `tsugumi::Result<()>`. Local argument and encoding
 errors return a `Failure` with kind `invalid_request` before calling the host.
 A nonzero host status returns `worker_failed` and includes the transport status.
 
-Pass `0` for default pointer behavior or combine `tsugumi::VIEW_HIDE_CURSOR`
-and `tsugumi::VIEW_LOCK_POINTER` with `|`.
+Pass `0` for default pointer behavior or combine `tsugumi::VIEW_HIDE_CURSOR`,
+`tsugumi::VIEW_LOCK_POINTER`, `tsugumi::VIEW_UNDECORATED` and
+`tsugumi::VIEW_PLACE` with `|`. `view_open_at(name, mode, flags, width,
+height, x, y)` also places a window ([contract](sdk-contract.md)).
 
 The SDK bundles the `line-chart` and `points` HTML views.
 Declare the matching views in your Card's `default.nix` with

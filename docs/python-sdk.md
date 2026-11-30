@@ -98,7 +98,7 @@ display.send(opened.session, b"ready")
 event = display.recv(500)
 ```
 
-Combine `ViewFlags.HIDE_CURSOR` and `ViewFlags.LOCK_POINTER` with `|`.
+Combine `ViewFlags.HIDE_CURSOR`, `ViewFlags.LOCK_POINTER`, `ViewFlags.UNDECORATED` and `ViewFlags.PLACE` with `|`. With `PLACE`, the `x` and `y` arguments place a window ([contract](sdk-contract.md)).
 The default is `ViewFlags.NONE`.
 
 `view_open` returns the opener route and session. Use `route_register(session)`

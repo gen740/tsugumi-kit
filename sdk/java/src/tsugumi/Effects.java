@@ -11,7 +11,7 @@ public final class Effects {
     public static native long remainingMs();
 
     static native void viewOpen(byte[] view, int mode, long flags, long width, long height,
-                                byte[] route, byte[] session);
+                                float x, float y, byte[] route, byte[] session);
     static native void viewClose(byte[] session);
     static native byte[] routeRegister(byte[] session);
     static native void routeUnregister(byte[] route);

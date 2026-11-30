@@ -10,8 +10,16 @@ let sent;
 let uploaded = false;
 let released = false;
 
+const asked = [];
+
 function bytes(pointer, size) {
   return new Uint8Array(memory.buffer, pointer, size);
+}
+
+function text(pointer) {
+  const all = new Uint8Array(memory.buffer);
+  const end = all.indexOf(0, pointer);
+  return new TextDecoder().decode(all.subarray(pointer, end));
 }
 
 const { exports: view } = await WebAssembly.instantiate(module, {
@@ -54,6 +62,22 @@ const { exports: view } = await WebAssembly.instantiate(module, {
       sent = bytes(pointer, size).slice();
       return 0;
     },
+    tsugumi_view_notify(title, body, sound) {
+      asked.push(["notify", text(title), text(body), text(sound)]);
+      return 0;
+    },
+    tsugumi_view_drag_regions(rects, count) {
+      asked.push(["drag", [...new Float32Array(memory.buffer, rects, count * 4)]]);
+      return 0;
+    },
+    tsugumi_view_request_size(width, height) {
+      asked.push(["size", width, height]);
+      return 0;
+    },
+    tsugumi_view_copy(copied) {
+      asked.push(["copy", text(copied)]);
+      return 0;
+    },
   },
 });
 memory = view.memory;
@@ -72,6 +96,12 @@ assert.ok(audio);
 assert.deepEqual([...new Float32Array(memory.buffer, audio, 2)], [0.25, -0.25]);
 assert.equal(view.tsugumi_view_pointer(0, -4, 6, 1, 0, 0, 1, epoch + 5n), 0);
 assert.equal(view.tsugumi_view_key(0, 4, 0, epoch + 6n), 0);
+assert.deepEqual(asked, [
+  ["notify", "Done", "loss 0.25", "dekita"],
+  ["drag", [0, 0, 640, 32]],
+  ["size", 800, 600],
+  ["copy", "copied"],
+]);
 const area = view.tsugumi_view_text_input();
 assert.deepEqual([...new Float32Array(memory.buffer, area, 4)], [12, 8, 200, 24]);
 incoming = new TextEncoder().encode("日");

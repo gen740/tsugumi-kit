@@ -153,15 +153,24 @@ definition's top level. Use a self-contained HTML file for HTML and a Wasm
 binary for Dawn. Use the vendored `abi/tsugumi_view.h` for the Dawn view
 ABI, callback declarations and pinned WebGPU imports.
 
-Call `view_open` with a declared name to open a view and receive a session
-and an opener route. The initial presentation can be a panel, a window or
-fullscreen. Window sizing uses logical pixels. Specify both dimensions or
-use `0, 0` to let the UI choose. Panel and fullscreen require `0, 0`.
-Unknown names and modes, and invalid dimension pairs, are errors.
-The public argument order is `name, mode, flags, width, height`.
+Call `view_open` with a declared name and a `tsugumi_view_options` to open a
+view and receive a session and an opener route. The initial presentation can
+be a panel, a window or fullscreen. Window sizing uses logical pixels. Specify
+both dimensions or use `0, 0` to let the UI choose. Panel and fullscreen ignore
+the size, the place and `UNDECORATED`. Unknown names, modes and flag bits, a
+size with one side `0`, and a place outside `0..1` are errors. The public
+argument order is `name, mode, flags, width, height, x, y`; `x` and `y` default
+to `0` where the language has defaults (Go has `ViewOpenAt`, Rust
+`view_open_at`). Mode, flags, size and place apply only when a new session
+opens.
 Flags form a 32-bit unsigned bitmask. Pass zero for the default, bit 0
-(`HIDE_CURSOR`) to hide the cursor or bit 1 (`LOCK_POINTER`) to request
-pointer lock. Both bits can be set together. While locked, Dawn pointer
+(`HIDE_CURSOR`) to hide the cursor, bit 1 (`LOCK_POINTER`) to request
+pointer lock, bit 2 (`UNDECORATED`) for a window without a title bar or frame
+(still resizable at its edges and closed with the UI's key; the view says
+where it can be dragged) and bit 3 (`PLACE`) to place a window at `x, y`:
+fractions `0..1` of the visible area, where the window's own point at the same
+fractions goes, so `0, 0` is flush top left, `1, 1` flush bottom right and
+`0.5, 0.5` centred. The bits can be set together. While locked, Dawn pointer
 callbacks receive relative movement in `x` and `y`. The user can release
 pointer lock. A Card running without a UI still receives a session and
 route. It can close that session itself, and its sends are dropped.

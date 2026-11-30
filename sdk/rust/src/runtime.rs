@@ -291,13 +291,20 @@ struct ViewEvent {
     data: Bytes,
 }
 
+/// `tsugumi_view_options`.
+#[repr(C)]
+struct ViewOptions {
+    mode: u32,
+    flags: u32,
+    width: u32,
+    height: u32,
+    x: f32,
+    y: f32,
+}
 type ViewOpenEffect = unsafe extern "C" fn(
     *mut c_void,
     *const c_char,
-    u32,
-    u32,
-    u32,
-    u32,
+    *const ViewOptions,
     *mut Route,
     *mut ViewSession,
 ) -> c_int;
@@ -391,22 +398,23 @@ pub(crate) fn open_view(
     flags: u32,
     width: u32,
     height: u32,
+    x: f32,
+    y: f32,
 ) -> Result<(Route, ViewSession)> {
     let mut route = Route::default();
     let mut session = ViewSession::default();
+    let options = ViewOptions {
+        mode,
+        flags,
+        width,
+        height,
+        x,
+        y,
+    };
     let target = *lock(&DISPLAY);
     let status = target.and_then(|t| {
         t.effects.view_open.map(|open| unsafe {
-            open(
-                t.host,
-                view.as_ptr(),
-                mode,
-                flags,
-                width,
-                height,
-                &mut route,
-                &mut session,
-            )
+            open(t.host, view.as_ptr(), &options, &mut route, &mut session)
         })
     });
     match status {

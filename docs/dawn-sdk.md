@@ -39,6 +39,17 @@ Implement the optional callbacks used by the view.
   composition ends the preedit.
 - `gamepad(..., at)` uses the W3C standard gamepad button and axis layout.
 
+A view can also call the host (all in `abi/tsugumi_view.h`):
+
+- `tsugumi_view_notify(title, body, sound)` posts a notification for the
+  view's Card, as a checkpoint does; at most 3 in 30 seconds per view.
+- `tsugumi_view_drag_regions(rects, count)` says where a pointer down moves
+  the window (for an undecorated window); the host hit-tests them itself.
+- `tsugumi_view_request_size(width, height)` asks to resize a window; the
+  size chosen arrives through `resize`.
+- `tsugumi_view_copy(text)` writes plain text to the clipboard. Pasted text
+  arrives through `text` while text input is active.
+
 Times are unsigned 64-bit frame indices at 48 kHz since the view started.
 Use `tsugumi_dawn_seconds(frames)` when an animation needs elapsed seconds.
 To place a sound at a given frame, use its distance from `heard` as the

@@ -88,8 +88,10 @@ if (send(view.session, text_bytes("ready")) != 0) {
 const auto event = recv(500);
 ```
 
-Combine `TSUGUMI_VIEW_HIDE_CURSOR` and `TSUGUMI_VIEW_LOCK_POINTER` with
-`|`. The default flags value is zero.
+Combine `TSUGUMI_VIEW_HIDE_CURSOR`, `TSUGUMI_VIEW_LOCK_POINTER`,
+`TSUGUMI_VIEW_UNDECORATED` and `TSUGUMI_VIEW_PLACE` with `|`. The default
+flags value is zero. With `TSUGUMI_VIEW_PLACE`, the trailing `x, y`
+arguments place a window ([contract](sdk-contract.md)).
 
 Display effects remain available to Card threads after the call returns.
 Use `card::cancelled()` and `card::remaining_ms()` inside the call.

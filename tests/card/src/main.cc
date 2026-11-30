@@ -41,7 +41,9 @@ auto run(const Card::Inputs& input) -> Card::Output {
   using card::display::ReceiveStatus;
   const auto view = card::display::view_open(
       "listing", TSUGUMI_VIEW_WINDOW,
-      TSUGUMI_VIEW_HIDE_CURSOR | TSUGUMI_VIEW_LOCK_POINTER, 640, 480);
+      TSUGUMI_VIEW_HIDE_CURSOR | TSUGUMI_VIEW_LOCK_POINTER |
+          TSUGUMI_VIEW_UNDECORATED | TSUGUMI_VIEW_PLACE,
+      640, 480, 0.5f, 0.25f);
   const auto route = card::display::route_register(view.session);
   const auto message = card::display::recv();
   if (message.status != ReceiveStatus::kMessage ||

@@ -86,11 +86,13 @@ auto ReadViewId(const char* data, Py_ssize_t size, Id& id) -> bool {
 auto OpenView(PyObject*, PyObject* args) -> PyObject* {
   const char* view;
   unsigned int mode, flags, width, height;
-  if (!PyArg_ParseTuple(args, "sIIII", &view, &mode, &flags, &width, &height))
+  float x, y;
+  if (!PyArg_ParseTuple(args, "sIIIIff", &view, &mode, &flags, &width, &height,
+                        &x, &y))
     return nullptr;
   return QueryHost(
       [&] {
-        return card::display::view_open(view, mode, flags, width, height);
+        return card::display::view_open(view, mode, flags, width, height, x, y);
       },
       [](const auto& opened) {
         return Py_BuildValue(

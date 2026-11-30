@@ -94,7 +94,7 @@ directory, set `sourcePrefix` to its path relative to the Card definition.
 
 ## Effects
 
-`Tsugumi.view_open(name, mode, flags, width, height)` returns `[route, session]`. Use
+`Tsugumi.view_open(name, mode, flags, width, height, x = 0.0, y = 0.0)` returns `[route, session]`. Use
 `Tsugumi.send(session, bytes)` to send one raw binary String and
 `Tsugumi.route_register(session)` or `Tsugumi.route_unregister(route)` to
 manage routes. `Tsugumi.send(value)` opens a panel and encodes the typed
@@ -103,7 +103,7 @@ an existing view. Argument and encoding
 errors raise before calling the host. The SDK raises `RuntimeError` if the
 host cannot accept the message.
 
-Combine `Tsugumi::HIDE_CURSOR` and `Tsugumi::LOCK_POINTER` with `|`.
+Combine `Tsugumi::HIDE_CURSOR`, `Tsugumi::LOCK_POINTER`, `Tsugumi::UNDECORATED` and `Tsugumi::PLACE` with `|`. With `PLACE`, `x` and `y` place a window ([contract](sdk-contract.md)).
 The default flags value is zero.
 
 Declare the matching views alongside `run`. The Ruby SDK bundles text, markdown, table, image, line-chart, and points views.

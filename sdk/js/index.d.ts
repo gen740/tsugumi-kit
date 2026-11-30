@@ -33,8 +33,8 @@ export type ViewEvent = Readonly<
   | { status: "message" | "close"; route: Uint8Array; session: Uint8Array; bytes: Uint8Array }
   | { status: "timeout" | "cancelled"; bytes: Uint8Array }
 >;
-export const ViewFlags: Readonly<{ NONE: 0; HIDE_CURSOR: 1; LOCK_POINTER: 2 }>;
-export function viewOpen(view: string, mode?: ViewMode, flags?: number, width?: number, height?: number): OpenedView;
+export const ViewFlags: Readonly<{ NONE: 0; HIDE_CURSOR: 1; LOCK_POINTER: 2; UNDECORATED: 4; PLACE: 8 }>;
+export function viewOpen(view: string, mode?: ViewMode, flags?: number, width?: number, height?: number, x?: number, y?: number): OpenedView;
 export function viewClose(session: Uint8Array): void;
 export function routeRegister(session: Uint8Array): Uint8Array;
 export function routeUnregister(route: Uint8Array): void;

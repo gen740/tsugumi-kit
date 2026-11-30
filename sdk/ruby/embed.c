@@ -39,6 +39,8 @@ struct open_request {
   uint32_t flags;
   uint32_t width;
   uint32_t height;
+  float x;
+  float y;
   uint8_t route[16];
   uint8_t session[16];
   int status;
@@ -48,12 +50,13 @@ static void* open_without_gvl(void* opaque) {
   struct open_request* request = opaque;
   request->status = tsugumi_ruby_view_open(
       request->view, request->mode, request->flags, request->width,
-      request->height, request->route, request->session);
+      request->height, request->x, request->y, request->route,
+      request->session);
   return NULL;
 }
 
 static VALUE view_open(VALUE self, VALUE view, VALUE mode, VALUE flags,
-                       VALUE width, VALUE height) {
+                       VALUE width, VALUE height, VALUE x, VALUE y) {
   (void)self;
   Check_Type(view, T_STRING);
   VALUE name = rb_str_new_frozen(view);
@@ -63,6 +66,8 @@ static VALUE view_open(VALUE self, VALUE view, VALUE mode, VALUE flags,
       .flags = view_number(flags),
       .width = view_number(width),
       .height = view_number(height),
+      .x = (float)NUM2DBL(x),
+      .y = (float)NUM2DBL(y),
       .status = -1,
   };
   rb_thread_call_without_gvl(open_without_gvl, &request, NULL, NULL);
@@ -258,7 +263,7 @@ static VALUE initialize(VALUE unused) {
   (void)unused;
   VALUE package = rb_module_new();
   VALUE host = rb_define_module_under(package, "TsugumiHost");
-  rb_define_singleton_method(host, "view_open", view_open, 5);
+  rb_define_singleton_method(host, "view_open", view_open, 7);
   rb_define_class_under(host, "WindowClosed", rb_eRuntimeError);
   rb_define_singleton_method(host, "view_close", view_close, 1);
   rb_define_singleton_method(host, "route_register", route_register, 1);

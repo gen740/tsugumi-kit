@@ -104,8 +104,10 @@ Argument and encoding errors throw JavaScript exceptions before the SDK
 calls the host. These functions can also be imported from `@tsugumi/card`.
 The [bundled HTML views](sdk-contract.md#html-view-api) use SDK-framed typed values.
 
-Import `ViewFlags` from `@tsugumi/card`. Combine `ViewFlags.HIDE_CURSOR`
-and `ViewFlags.LOCK_POINTER` with `|`. The default is `ViewFlags.NONE`.
+Import `ViewFlags` from `@tsugumi/card`. Combine `ViewFlags.HIDE_CURSOR`,
+`ViewFlags.LOCK_POINTER`, `ViewFlags.UNDECORATED` and `ViewFlags.PLACE` with
+`|`. The default is `ViewFlags.NONE`. With `PLACE`, the trailing `x, y`
+arguments place a window ([contract](sdk-contract.md)).
 
 Use `ctx.recv(timeoutMs)` to receive an object with `bytes` and a `status`
 of `"message"`, `"close"`, `"timeout"` or `"cancelled"`. Message and close

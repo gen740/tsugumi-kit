@@ -49,7 +49,8 @@ def run(input: Input) -> Output:
 
     view = tsugumi.view_open(
         "listing", tsugumi.ViewMode.WINDOW,
-        tsugumi.ViewFlags.HIDE_CURSOR | tsugumi.ViewFlags.LOCK_POINTER, 640, 480,
+        tsugumi.ViewFlags.HIDE_CURSOR | tsugumi.ViewFlags.LOCK_POINTER
+        | tsugumi.ViewFlags.UNDECORATED | tsugumi.ViewFlags.PLACE, 640, 480, 0.5, 0.25,
     )
     route = tsugumi.route_register(view.session)
     assert tsugumi.recv() == tsugumi.ViewEvent("message", route, view.session, b"*")

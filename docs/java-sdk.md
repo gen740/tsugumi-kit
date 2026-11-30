@@ -136,7 +136,7 @@ Message and close events carry the route and session. A negative timeout
 waits without a deadline. Card threads can send and receive between
 invocations. See the [view protocol](sdk-contract.md#display-and-effects).
 
-Combine `Display.HIDE_CURSOR` and `Display.LOCK_POINTER` with `|`.
+Combine `Display.HIDE_CURSOR`, `Display.LOCK_POINTER`, `Display.UNDECORATED` and `Display.PLACE` with `|`. With `PLACE`, the overload with `x, y` places a window ([contract](sdk-contract.md)).
 `Display.viewOpen(name)` opens a panel with zero flags.
 
 ## Cancellation and failures

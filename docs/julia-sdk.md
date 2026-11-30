@@ -89,7 +89,7 @@ nonfinite floats. You can also return Julia's nonfinite float values.
 A `[ubyte]` field uses standard padded base64, with `base64encode` and
 `base64decode` available from Julia's `Base64` standard library.
 
-`view_open(name, mode, flags, width, height)` returns a named tuple with `route` and `session`.
+`view_open(name, mode, flags, width, height, x=0, y=0)` returns a named tuple with `route` and `session`.
 `send(session, bytes)` sends one raw `AbstractVector{UInt8}` message.
 Use `route_register(session)` and `route_unregister(route)` to manage routes.
 `send(value)` opens a panel and supports strings, real scalars,
@@ -98,7 +98,7 @@ Use `route_register(session)` and `route_unregister(route)` to manage routes.
 calling the host. If the host cannot accept the message, `send` throws
 `ErrorException("display was rejected")`.
 
-Combine `VIEW_HIDE_CURSOR` and `VIEW_LOCK_POINTER` with `|`.
+Combine `VIEW_HIDE_CURSOR`, `VIEW_LOCK_POINTER`, `VIEW_UNDECORATED` and `VIEW_PLACE` with `|`. With `VIEW_PLACE`, `x` and `y` place a window ([contract](sdk-contract.md)).
 The default flags value is zero.
 
 The SDK bundles the `line-chart` and `points` HTML views.

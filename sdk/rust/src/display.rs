@@ -18,6 +18,10 @@ pub enum ViewMode {
 
 pub const VIEW_HIDE_CURSOR: u32 = 1;
 pub const VIEW_LOCK_POINTER: u32 = 2;
+/// Window: no title bar or frame.
+pub const VIEW_UNDECORATED: u32 = 4;
+/// Window: placed at the x, y of [`view_open_at`].
+pub const VIEW_PLACE: u32 = 8;
 
 pub fn view_open(
     view: &str,
@@ -26,9 +30,23 @@ pub fn view_open(
     width: u32,
     height: u32,
 ) -> Result<(Route, ViewSession)> {
+    view_open_at(view, mode, flags, width, height, 0.0, 0.0)
+}
+
+/// [`view_open`] with the place of a Window: with [`VIEW_PLACE`], x and y are
+/// fractions 0..1 of the visible area (0.5, 0.5 is centred).
+pub fn view_open_at(
+    view: &str,
+    mode: ViewMode,
+    flags: u32,
+    width: u32,
+    height: u32,
+    x: f32,
+    y: f32,
+) -> Result<(Route, ViewSession)> {
     let view =
         CString::new(view).map_err(|_| invalid_display("View names cannot contain a NUL byte"))?;
-    open_view(&view, mode as u32, flags, width, height)
+    open_view(&view, mode as u32, flags, width, height, x, y)
 }
 
 pub fn view_close(session: &ViewSession) -> Result<()> {

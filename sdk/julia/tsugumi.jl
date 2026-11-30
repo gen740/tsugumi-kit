@@ -78,6 +78,8 @@ const VIEW_WINDOW = UInt32(1)
 const VIEW_FULLSCREEN = UInt32(2)
 const VIEW_HIDE_CURSOR = UInt32(1)
 const VIEW_LOCK_POINTER = UInt32(2)
+const VIEW_UNDECORATED = UInt32(4)
+const VIEW_PLACE = UInt32(8)
 const ViewId = NTuple{16,UInt8}
 
 struct HostViewEvent
@@ -88,12 +90,16 @@ struct HostViewEvent
     size::Csize_t
 end
 
+# With VIEW_PLACE, x and y place a VIEW_WINDOW: fractions 0..1 of the visible
+# area (0.5, 0.5 is centred).
 function view_open(view::AbstractString, mode::Integer=VIEW_PANEL,
-                   flags::Integer=0, width::Integer=0, height::Integer=0)
+                   flags::Integer=0, width::Integer=0, height::Integer=0,
+                   x::Real=0, y::Real=0)
     route = Ref{ViewId}()
     session = Ref{ViewId}()
     code = @ccall gc_safe=true $(HOST.view_open)(view::Cstring, mode::UInt32,
-                     flags::UInt32, width::UInt32, height::UInt32, route::Ref{ViewId},
+                     flags::UInt32, width::UInt32, height::UInt32, x::Cfloat, y::Cfloat,
+                     route::Ref{ViewId},
                      session::Ref{ViewId})::Cint
     code == 0 || error("view open was rejected")
     return (; route=route[], session=session[])

@@ -62,7 +62,7 @@ be omitted.
 parameters. Parameter values affect the run build. The API derivation
 depends on parameter types.
 
-`tsugumi.ViewOpen(name, mode, flags, width, height)` returns a route, a session,
+`tsugumi.ViewOpen(name, mode, flags, width, height)` (or `ViewOpenAt` with `x, y` for the `Place` flag; see the [contract](sdk-contract.md)) returns a route, a session,
 and an error. `tsugumi.Send(session, bytes)` sends one raw byte slice.
 Use `RouteRegister(session)` to create a route and `RouteUnregister(route)`
 to release it. `tsugumi.SendValue(value)` opens a panel and encodes strings,

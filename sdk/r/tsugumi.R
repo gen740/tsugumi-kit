@@ -21,9 +21,14 @@ VIEW_FULLSCREEN <- 2L
 
 VIEW_HIDE_CURSOR <- 1L
 VIEW_LOCK_POINTER <- 2L
+VIEW_UNDECORATED <- 4L
+VIEW_PLACE <- 8L
 
-view_open <- function(view, mode = VIEW_PANEL, flags = 0L, width = 0L, height = 0L) {
-  result <- .Call(tsugumi_r_view_open, view, mode, flags, width, height)
+# With VIEW_PLACE, x and y place a VIEW_WINDOW: fractions 0..1 of the visible
+# area (0.5, 0.5 is centred).
+view_open <- function(view, mode = VIEW_PANEL, flags = 0L, width = 0L, height = 0L,
+                      x = 0, y = 0) {
+  result <- .Call(tsugumi_r_view_open, view, mode, flags, width, height, x, y)
   setNames(result, c("route", "session"))
 }
 

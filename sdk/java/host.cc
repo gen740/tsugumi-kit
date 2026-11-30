@@ -58,14 +58,14 @@ auto ReadViewId(JNIEnv* env, jbyteArray array, Id& id) -> bool {
 }
 
 auto ViewOpen(JNIEnv* env, jclass, jbyteArray view, jint mode, jlong flags,
-              jlong width, jlong height, jbyteArray route,
+              jlong width, jlong height, jfloat x, jfloat y, jbyteArray route,
               jbyteArray session) noexcept -> void {
   try {
     const auto name = ReadString(env, view);
     if (env->ExceptionCheck()) return;
     const auto opened = card::display::view_open(
         name, static_cast<uint32_t>(mode), static_cast<uint32_t>(flags),
-        static_cast<uint32_t>(width), static_cast<uint32_t>(height));
+        static_cast<uint32_t>(width), static_cast<uint32_t>(height), x, y);
     env->SetByteArrayRegion(route, 0, sizeof(opened.route.bytes),
                             reinterpret_cast<const jbyte*>(opened.route.bytes));
     if (!env->ExceptionCheck())
@@ -423,7 +423,7 @@ class Jvm {
     jclass effects = LoadClass(env, loader, "tsugumi.Effects");
     if (!effects) return false;
     const JNINativeMethod methods[] = {
-        {const_cast<char*>("viewOpen"), const_cast<char*>("([BIJJJ[B[B)V"),
+        {const_cast<char*>("viewOpen"), const_cast<char*>("([BIJJJFF[B[B)V"),
          reinterpret_cast<void*>(ViewOpen)},
         {const_cast<char*>("viewClose"), const_cast<char*>("([B)V"),
          reinterpret_cast<void*>(ViewClose)},

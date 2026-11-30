@@ -134,8 +134,12 @@ struct Received {
   std::vector<uint8_t> bytes;
 };
 
+// flags: TSUGUMI_VIEW_HIDE_CURSOR, _LOCK_POINTER, _UNDECORATED, _PLACE.
+// x, y: with TSUGUMI_VIEW_PLACE, where a WINDOW goes (fractions 0..1 of the
+// visible area; 0.5, 0.5 is centred).
 auto view_open(std::string_view view, uint32_t mode = TSUGUMI_VIEW_PANEL,
-               uint32_t flags = 0, uint32_t width = 0, uint32_t height = 0)
+               uint32_t flags = 0, uint32_t width = 0, uint32_t height = 0,
+               float x = 0, float y = 0)
     -> OpenedView;
 class WindowClosed : public std::runtime_error {
  public:
