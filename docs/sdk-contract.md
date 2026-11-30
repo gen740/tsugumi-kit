@@ -31,6 +31,9 @@ Tsugumi generates this file for each Code Card. It contains an empty
 
 Pass the evaluated `params` attrset. Each value is a bool, signed 64-bit
 integer, double, string, or non-empty homogeneous list of one of those types.
+In `params.nix`, the smallest integer literal is `-9223372036854775807`.
+Nix rejects `-9223372036854775808` (`INT64_MIN`) because it parses the digits
+as a signed integer before applying the minus sign.
 Use the types to generate declarations and embed values in `run` as a typed
 constant. The check must assert that changing a value with the same type keeps
 the `api.drvPath` stable and changes `run.drvPath`. The library lives at
