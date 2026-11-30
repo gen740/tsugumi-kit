@@ -204,19 +204,6 @@ let
           -ldflags="-w -buildid= -linkmode=external -extldflags '$payload_link'" \
           -o "$TMPDIR/go-card.so" .
         install -m 755 "$TMPDIR/go-card.so" "$out/lib/go-card.so"
-        # The payload embeds the Go runtime, which a process can hold only once.
-        mkdir -p "$out/share/tsugumi"
-        cat > "$out/share/tsugumi/runtime.json" <<'EOF'
-        ${builtins.toJSON {
-          runtimes = [ ];
-          singleInstanceRuntimes = [
-            {
-              name = "go";
-              library = "lib/go-card.so";
-            }
-          ];
-        }}
-        EOF
         ${checkLock}
 
         ${nativeFlags}
