@@ -9,8 +9,6 @@ See the shared [Card SDK contract](sdk-contract.md) for the definition.
 
 Each built Card contains its source, SDK modules, generated bindings, and
 Python site-packages. The Card loads these files relative to its own library.
-The package's `share/tsugumi/runtime.json` declares the CPython runtime root
-for native export.
 
 The SDK does not provide `lib/card.inprocess.so` yet, so a Python Card cannot
 be part of a fast native export. Cards loaded into one process would share

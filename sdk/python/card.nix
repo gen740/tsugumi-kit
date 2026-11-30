@@ -98,7 +98,7 @@ let
         src=${lib.escapeShellArg "${src}"}
         test -f "$src/main.py" || { echo "pythonCard: src must contain main.py" >&2; exit 1; }
         mkdir -p "$out/lib/python/tsugumi" "$out/lib/python-wire" \
-          "$out/lib/python-source" "$out/lib/python-packages" "$out/share/tsugumi"
+          "$out/lib/python-source" "$out/lib/python-packages"
         cp -R --no-preserve=mode "$src/." "$out/lib/python-source/"
         cp -R --no-preserve=mode "${bindings}/python/." "$out/lib/python/"
         cp -R "${./tsugumi}/." "$out/lib/python/tsugumi/"
@@ -120,16 +120,6 @@ let
           "$out/lib/python-packages" ${lib.escapeShellArg python.sitePackages} \
           ${lib.escapeShellArgs (map toString packageOutputs)}
 
-        cat > "$out/share/tsugumi/runtime.json" <<'EOF'
-        ${builtins.toJSON {
-          runtimes = [
-            {
-              name = "python";
-              roots = [ "${interpreter}" ];
-            }
-          ];
-        }}
-        EOF
         PYTHONPATH="${../cpp}''${PYTHONPATH:+:$PYTHONPATH}" \
           "${codegenPython}/bin/python3" ${./generate.py} --params "${
             cardInterface { inherit inputs outputs params; }

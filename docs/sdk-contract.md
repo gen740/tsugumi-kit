@@ -73,9 +73,9 @@ code can reference them. Calls into a given Card image are serial.
 | R | One R runtime owns calls on a dedicated thread and each Card has a private environment with local `.Call` bindings. The input is converted from verified FlatBuffers to JSON for R. Cards must agree on the library paths and font configuration. An extension with a process-global cache of `R_GetCCallable("tsugumi", …)` pointers must resolve them per Card or use one Card per process. |
 
 The shared-runtime SDKs target Cards built against the same runtime closure.
-A pack must group compatible closures before sharing a process. Card module
-namespaces do not isolate process state such as working directories or
-environment variables.
+None of them provides an in-process library, so Tsugumi never loads two of
+their Cards into one process. Card module namespaces do not isolate process
+state such as working directories or environment variables.
 
 ### In-process library
 
@@ -102,19 +102,6 @@ other's `PATH`.
 | Python | Not yet. Cards in one process share CPython's `sys.modules`, so two Cards that need different versions of a package silently get whichever was imported first. How to handle that is undecided. |
 | Ruby, Julia, R | No. One interpreter per process, and loaded gems, packages and Julia's package environment are process-wide, so Cards with different dependency versions collide as in Python. |
 | JavaScript, JVM, .NET | No. Each Card has its own Node environment, class loader or load context, but the runtime itself exists once per process: all Cards must use one runtime closure, and native dependencies (Node addons, JNI libraries, P/Invoke libraries) are loaded process-wide, so Cards with differing native dependencies are not shown to be sound together. |
-
-### Runtime metadata
-
-A run package may declare the runtimes its libraries load in
-`share/tsugumi/runtime.json`. Tsugumi's native export (tsugumi-pack) reads it
-to bundle one copy of each shared runtime:
-
-| Field | Meaning |
-| --- | --- |
-| `runtimes` | `[{ name, roots }]`: a runtime the package loads from the store paths `roots`. Packages that declare the same `name` share one bundled copy and must declare the same roots. |
-
-`name` identifies the runtime in diagnostics. A package without the file
-declares no runtime.
 
 ## Shared Nix and codegen
 
