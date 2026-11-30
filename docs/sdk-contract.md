@@ -77,6 +77,20 @@ A pack must group compatible closures before sharing a process. Card module
 namespaces do not isolate process state such as working directories or
 environment variables.
 
+### Runtime metadata
+
+A run package may declare how its libraries share a process in
+`share/tsugumi/runtime.json`. Tsugumi's native export (tsugumi-pack) reads it
+when it loads several Card libraries into one process:
+
+| Field | Meaning |
+| --- | --- |
+| `runtimes` | `[{ name, roots }]`: a runtime the package loads from the store paths `roots`. Packages that declare the same `name` share one bundled copy and must declare the same roots. |
+| `singleInstanceRuntimes` | `[{ name, library }]`: the package's `library` (relative to the package) embeds a runtime that can exist only once in a process. A process can load at most one such library. |
+
+`name` identifies the runtime in diagnostics. A package without the file
+declares neither.
+
 ## Shared Nix and codegen
 
 Import `nix/sdk-dependencies.nix { inherit pkgs; }` in each SDK.

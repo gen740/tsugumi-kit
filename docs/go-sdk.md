@@ -22,7 +22,9 @@ in
 
 `goApi` publishes the generated Go API and a typed README under
 `share/tsugumi/api/`. The run output contains `lib/main.so` and
-`lib/go-card.so`. Keep both libraries together.
+`lib/go-card.so`. Keep both libraries together. `go-card.so` embeds the Go
+runtime, so `share/tsugumi/runtime.json` declares it under
+`singleInstanceRuntimes` ([runtime metadata](sdk-contract.md#runtime-metadata)).
 
 `src` contains a Go module with a `main` package and a `go.mod` that
 requires `tsugumi v0.0.0` and replaces it with `./tsugumi`.
