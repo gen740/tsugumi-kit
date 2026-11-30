@@ -74,7 +74,9 @@ in
 
 The worker starts with `PATH` unset. When `tools` is nonempty, the SDK sets
 `PATH` to the absolute path of the Card package's `bin` directory as
-`lib/card.so` loads. An empty `tools` list leaves `PATH` unset.
+`lib/card.so` loads. An empty `tools` list leaves `PATH` unset. Because
+`PATH` is process-wide, a Card with tools gets no `lib/card.inprocess.so`
+([in-process library](docs/sdk-contract.md#in-process-library)).
 If two packages provide the same command, the first package in `tools` wins.
 Start commands directly with their argument arrays. To use shell syntax,
 declare a shell package and invoke its executable

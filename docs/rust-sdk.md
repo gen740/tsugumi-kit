@@ -21,7 +21,9 @@ in
 ```
 
 `rustApi` publishes the generated Rust API and a typed README under
-`share/tsugumi/api/`. The run output contains `lib/card.so`.
+`share/tsugumi/api/`. The run output contains `lib/card.so` and, unless the
+Card declares `tools`, `lib/card.inprocess.so`
+([in-process library](sdk-contract.md#in-process-library)).
 
 Use a Cargo library package with `crate-type = ["staticlib"]` and
 `tsugumi = { path = "tsugumi" }` in `[dependencies]`. The builder places a

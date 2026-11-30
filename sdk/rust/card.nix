@@ -122,6 +122,7 @@ let
         $CC -shared "''${toolPathObject[@]}" rust_host.o "$target_dir/${target}/release/lib${library}.a" \
           "''${link[@]}" "''${native_link[@]}" \
           -o "$out/lib/card.so"
+        ${import ../../nix/inprocess-library.nix { inherit lib; } tools}
       '';
   rustApi =
     args:

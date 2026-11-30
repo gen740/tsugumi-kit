@@ -22,7 +22,10 @@ in
 
 `goApi` publishes the generated Go API and a typed README under
 `share/tsugumi/api/`. The run output contains `lib/card.so` and
-`lib/go-card.so`. Keep both libraries together.
+`lib/go-card.so`. Keep both libraries together. The SDK never provides
+`lib/card.inprocess.so`: a Go c-shared library assumes it is the only Go
+runtime in its process, so a Go Card always runs in its own process
+([in-process library](sdk-contract.md#in-process-library)).
 
 `src` contains a Go module with a `main` package and a `go.mod` that
 requires `tsugumi v0.0.0` and replaces it with `./tsugumi`.

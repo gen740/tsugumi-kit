@@ -111,6 +111,9 @@
             touch "$out"
           '';
         cppAbi = pkgs.callPackage ./cpp-check.nix { inherit kit; };
+      }
+      // import ../tests/inprocess-library.nix { inherit pkgs kit; }
+      // {
         cppAbiProjectPkgs =
           assert projectKit.cppRuntime.drvPath != kit.cppRuntime.drvPath;
           projectPkgs.callPackage ./cpp-check.nix { kit = projectKit; };

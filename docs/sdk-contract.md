@@ -77,6 +77,32 @@ A pack must group compatible closures before sharing a process. Card module
 namespaces do not isolate process state such as working directories or
 environment variables.
 
+### In-process library
+
+A run package may provide `lib/card.inprocess.so` beside `lib/card.so`. Its
+presence is the statement that this library is safe to load into one process
+together with other Cards' in-process libraries, each with `RTLD_LOCAL`, and
+to be called from several threads for different Cards at once. It exports
+`tsugumi_main` with the same contract as `lib/card.so`. Tsugumi's fast native
+export (tsugumi-pack `--fast`) loads only these libraries and refuses a
+project in which any Card lacks one; every other host loads `lib/card.so`.
+Nothing else declares it: there is no export or metadata field, and the host
+never loads Card code to decide.
+
+Build it in the same derivation, only when sharing a process is sound for
+that Card. `nix/inprocess-library.nix` adds it as a symlink to `card.so`
+unless the Card declares `tools`: the SDKs set `PATH` for the whole process
+as the library loads, so Cards with tools in one process would overwrite each
+other's `PATH`.
+
+| SDK | `lib/card.inprocess.so` |
+| --- | --- |
+| C++, Rust | Provided (a symlink to `card.so`). The SDK runtime and the Rust standard library are linked statically with hidden symbols, so each Card keeps its own copy and exports only `tsugumi_main`. |
+| Go | Never. A Go c-shared library assumes it is the only Go runtime in its process ([golang/go#58009](https://github.com/golang/go/issues/58009), [#65050](https://github.com/golang/go/issues/65050)). |
+| Python | Not yet. Cards in one process share CPython's `sys.modules`, so two Cards that need different versions of a package silently get whichever was imported first. How to handle that is undecided. |
+| Ruby, Julia, R | No. One interpreter per process, and loaded gems, packages and Julia's package environment are process-wide, so Cards with different dependency versions collide as in Python. |
+| JavaScript, JVM, .NET | No. Each Card has its own Node environment, class loader or load context, but the runtime itself exists once per process: all Cards must use one runtime closure, and native dependencies (Node addons, JNI libraries, P/Invoke libraries) are loaded process-wide, so Cards with differing native dependencies are not shown to be sound together. |
+
 ### Runtime metadata
 
 A run package may declare the runtimes its libraries load in

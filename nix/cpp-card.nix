@@ -87,6 +87,7 @@ in
           -I"${../sdk/cpp/src}" ${lib.escapeShellArgs sourceFlags} \
           "''${sources[@]}" "${generated}/src/card_adapter.cc" \
           "${runtime}/lib/libtsugumi_abi.a" ${lib.escapeShellArgs cxxflags} -pthread -o "$out/lib/card.so"
+        ${import ./inprocess-library.nix { inherit lib; } tools}
       '';
   cppApi =
     args:

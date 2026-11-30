@@ -5,6 +5,8 @@ Call `sdk.cppCard` with the evaluated `params`, schema paths `inputs` and
 `outputs`, and a `src` directory containing `.cc` files. Use the same
 schema paths and params with `sdk.cppApi`. See the shared
 [Card SDK contract](sdk-contract.md) for the definition and view declarations.
+The run output contains `lib/card.so` and, unless the Card declares `tools`,
+`lib/card.inprocess.so` ([in-process library](sdk-contract.md#in-process-library)).
 
 ```cpp
 #include "card.hh"

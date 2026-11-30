@@ -9,9 +9,14 @@ See the shared [Card SDK contract](sdk-contract.md) for the definition.
 
 Each built Card contains its source, SDK modules, generated bindings, and
 Python site-packages. The Card loads these files relative to its own library.
-The package's `share/tsugumi/runtime.json` declares the shared CPython runtime
-root for native export. Cards built with the same interpreter share that root
-in fast mode, where third-party imports share the Python process's module cache.
+The package's `share/tsugumi/runtime.json` declares the CPython runtime root
+for native export.
+
+The SDK does not provide `lib/card.inprocess.so` yet, so a Python Card cannot
+be part of a fast native export. Cards loaded into one process would share
+CPython's `sys.modules`, and two Cards that need different versions of the
+same package would silently get whichever was imported first. How to handle
+that is undecided ([in-process library](sdk-contract.md#in-process-library)).
 
 ```python
 from card import Input, Output, params
