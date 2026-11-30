@@ -29,6 +29,7 @@ whole or to Tsugumi's worker, which belongs to the core.
 | [Go SDK guide](docs/go-sdk.md) | Build a Go Card with generated types and offline module dependencies. |
 | [Rust SDK guide](docs/rust-sdk.md) | Build a Rust Card with verified borrowed inputs and owned outputs. |
 | [Julia SDK guide](docs/julia-sdk.md) | Write a Julia Card with generated port documentation and an embedded Julia runtime. |
+| [Lean 4 SDK guide](docs/lean-sdk.md) | Build a native Lean 4 Card with compile-time proof verification and the Card ABI. |
 | [R SDK guide](docs/r-sdk.md) | Write an R Card with named-list ports and an embedded R runtime. |
 | [Ruby SDK guide](docs/ruby-sdk.md) | Write a Ruby Card with generated RBS signatures and locked gems. |
 | [Java SDK guide](docs/java-sdk.md) | Build a typed Java Card with an embedded JVM. |

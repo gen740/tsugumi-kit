@@ -18,6 +18,7 @@
         "java"
         "js"
         "julia"
+        "lean"
         "python"
         "r"
         "ruby"

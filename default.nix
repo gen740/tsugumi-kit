@@ -7,6 +7,7 @@ builtins.mapAttrs (language: _: import (./sdk + "/${language}") { inherit pkgs; 
   java = null;
   js = null;
   julia = null;
+  lean = null;
   python = null;
   r = null;
   ruby = null;

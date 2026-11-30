@@ -19,6 +19,7 @@
         ruby = ./nix/ruby.nix;
         rust = ./nix/rust.nix;
         julia = ./nix/julia.nix;
+        lean = ./nix/lean.nix;
       };
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
