@@ -1,4 +1,4 @@
-# Supply a PATH initializer for main.so only when the Card declares tools.
+# Supply a PATH initializer for card.so only when the Card declares tools.
 { lib }:
 tools:
 ''

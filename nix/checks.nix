@@ -68,9 +68,9 @@
             write = fixture.call (python + "/write") { };
           in
           pkgs.runCommand "tsugumi-k1-templates" { } ''
-            test -s "${filter.run}/lib/main.so"
-            test -s "${convert.run}/lib/main.so"
-            test -s "${write.run}/lib/main.so"
+            test -s "${filter.run}/lib/card.so"
+            test -s "${convert.run}/lib/card.so"
+            test -s "${write.run}/lib/card.so"
             for view in ${lib.escapeShellArgs (map (view: toString view.blob) kit.python.views)}; do
               test -s "$view"
             done
@@ -101,7 +101,7 @@
           in
           assert view.type == "dawn";
           pkgs.runCommand "tsugumi-dawn-view-template-check" { nativeBuildInputs = [ pkgs.wabt ]; } ''
-            test -s "${definition.run}/lib/main.so"
+            test -s "${definition.run}/lib/card.so"
             wasm-validate "${view.blob}"
             wasm-objdump -x "${view.blob}" > exports
             grep -Fq -- '-> "memory"' exports
@@ -118,7 +118,7 @@
           assert import ../tests/param-validation.nix { inherit pkgs; };
           pkgs.runCommand "tsugumi-sdk-api-check" { } ''
             for api in ${lib.escapeShellArgs (map toString apis)}; do
-              test ! -e "$api/lib/main.so"
+              test ! -e "$api/lib/card.so"
               readme="$api/share/tsugumi/api/README.md"
               test -s "$readme"
               for section in Inputs Outputs Params; do
@@ -132,14 +132,14 @@
         jsAbi = pkgs.callPackage ./js-check.nix { inherit kit; };
         jsWriteNoteTemplate =
           checkTextTemplate "js-write-note" ../templates/js-write-note/definitions/note
-            [ "main.so" ];
+            [ "card.so" ];
       }
       // lib.optionalAttrs (enabled "java") {
         javaAbi = pkgs.callPackage ./java-check.nix { inherit kit; };
         javaWriteTextTemplate =
           checkTextTemplate "java-write-text" ../templates/java-write-text/definitions/write
             [
-              "main.so"
+              "card.so"
               "card.jar"
             ];
       }
@@ -147,14 +147,14 @@
         goNormalizeTextTemplate =
           checkTextTemplate "go-normalize-text" ../templates/go-normalize-text/definitions/normalize
             [
-              "main.so"
+              "card.so"
               "go-card.so"
             ];
       }
       // lib.optionalAttrs (enabled "rust") {
         rustNumberLinesTemplate =
           checkTextTemplate "rust-number-lines" ../templates/rust-number-lines/definitions/number
-            [ "main.so" ];
+            [ "card.so" ];
       };
     };
 }

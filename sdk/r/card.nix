@@ -123,7 +123,7 @@ let
           "${generated}/src/r_adapter.cc" ${./bridge.cc} embed.o \
           "${runtime}/lib/libtsugumi_abi.a" -pthread \
           -L"${rHome}/lib" -Wl,-rpath,"${rHome}/lib" -lR \
-          "${process}/lib/${processLibrary}" -Wl,-rpath,"${process}/lib" -o "$out/lib/main.so"
+          "${process}/lib/${processLibrary}" -Wl,-rpath,"${process}/lib" -o "$out/lib/card.so"
       '';
   rApi =
     args:

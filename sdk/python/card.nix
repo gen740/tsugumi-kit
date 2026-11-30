@@ -161,7 +161,7 @@ let
           "${runtime}/lib/libtsugumi_abi.a" "$runtimeLibrary" \
           -Wl,-rpath,"${interpreter}/lib" \
           "${interpreter}/lib/interpreter${sharedLibrary}" \
-          -pthread ${lib.optionalString (!isDarwin) "-ldl"} -o "$out/lib/main.so"
+          -pthread ${lib.optionalString (!isDarwin) "-ldl"} -o "$out/lib/card.so"
       '';
   pythonApi =
     args:

@@ -44,7 +44,7 @@ in
 ```
 
 `jsApi` publishes the generated TypeScript sources, `index.d.ts`, and a typed
-README under `share/tsugumi/api/`. The run output contains `lib/main.so`.
+README under `share/tsugumi/api/`. The run output contains `lib/card.so`.
 
 ## Types and dependencies
 

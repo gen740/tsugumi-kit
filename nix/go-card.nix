@@ -223,7 +223,7 @@ let
         ${import ./prepare-tools.nix { inherit lib; } tools}
         $CXX "''${cxx_flags[@]}" -shared "''${toolPathObject[@]}" -I${runtime}/include -I${../sdk/cpp/src} \
           ${sdk}/loader.cc ${runtime}/lib/libtsugumi_abi.a -pthread "''${loader_link[@]}" \
-          -o "$out/lib/main.so"
+          -o "$out/lib/card.so"
       '';
 in
 {

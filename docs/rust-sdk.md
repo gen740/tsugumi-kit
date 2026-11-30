@@ -21,7 +21,7 @@ in
 ```
 
 `rustApi` publishes the generated Rust API and a typed README under
-`share/tsugumi/api/`. The run output contains `lib/main.so`.
+`share/tsugumi/api/`. The run output contains `lib/card.so`.
 
 Use a Cargo library package with `crate-type = ["staticlib"]` and
 `tsugumi = { path = "tsugumi" }` in `[dependencies]`. The builder places a
@@ -32,7 +32,7 @@ with the generated SDK in place and pass it as `lock`. The builder then
 uses that lockfile for the offline build.
 Supply system libraries needed by Cargo dependencies in `buildInputs`.
 The builder uses Cargo and rustc's native link requirements when linking
-`main.so`.
+`card.so`.
 
 ```rust
 use tsugumi::{Failure, FailureKind, Inputs, Output, cancelled, send_value};

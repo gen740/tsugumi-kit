@@ -121,7 +121,7 @@ let
         ${import ../../nix/prepare-tools.nix { inherit lib; } tools}
         $CC -shared "''${toolPathObject[@]}" rust_host.o "$target_dir/${target}/release/lib${library}.a" \
           "''${link[@]}" "''${native_link[@]}" \
-          -o "$out/lib/main.so"
+          -o "$out/lib/card.so"
       '';
   rustApi =
     args:

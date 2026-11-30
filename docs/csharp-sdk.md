@@ -113,7 +113,7 @@ file and line and accepts an optional `cell`. Ordinary exceptions and invalid
 maps to `cancelled`, or to `timeout` when no time remains.
 
 The builder defaults to Nixpkgs' .NET 10 SDK and permits a `dotnet` override.
-It returns a derivation containing `lib/main.so` and retains the managed Card
+It returns a derivation containing `lib/card.so` and retains the managed Card
 and runtime as Nix dependencies. A worker can set `DOTNET_EnableDiagnostics=0`
 before launch to disable .NET diagnostic sockets in a restricted environment.
 For external NuGet dependencies, supply both `lock = ./packages.lock.json`

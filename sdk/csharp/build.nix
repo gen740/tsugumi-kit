@@ -161,7 +161,7 @@ let
           -DTSUGUMI_CSHARP_ASSEMBLY='"'${managed}/Card.dll'"' \
           -DTSUGUMI_CSHARP_RUNTIMECONFIG='"'${managed}/Card.runtimeconfig.json'"' \
           ${./host.cc} "${cppRuntime}/lib/libtsugumi_abi.a" -pthread "''${link[@]}" \
-          -o "$out/lib/main.so"
+          -o "$out/lib/card.so"
       '';
   csharpApi =
     args:

@@ -9,7 +9,7 @@
     {
       checks.rAbi = pkgs.callPackage ../tests/r { inherit kit; };
       checks.rWriteTextTemplate = pkgs.runCommand "tsugumi-r-template-check" { } ''
-        test -s "${write.run}/lib/main.so"
+        test -s "${write.run}/lib/card.so"
         test -s "${write.api}/share/tsugumi/api/README.md"
         touch "$out"
       '';

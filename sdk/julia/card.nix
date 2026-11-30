@@ -159,7 +159,7 @@ let
           -DTSUGUMI_JULIA_SOURCE_PREFIX=${lib.escapeShellArg (builtins.toJSON sourcePrefix)} \
           ${generated}/src/card_adapter.cc ${./bridge.cc} ${runtime}/lib/libtsugumi_abi.a \
           -L${julia}/lib -Wl,-rpath,${julia}/lib -ljulia -pthread \
-          "${process}/lib/${processLibrary}" -Wl,-rpath,"${process}/lib" -o "$out/lib/main.so"
+          "${process}/lib/${processLibrary}" -Wl,-rpath,"${process}/lib" -o "$out/lib/card.so"
       '';
   juliaApi =
     args:

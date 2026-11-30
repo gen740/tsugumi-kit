@@ -9,7 +9,7 @@
     {
       checks.juliaAbi = pkgs.callPackage ../tests/julia/check.nix { inherit kit; };
       checks.juliaWriteTextTemplate = pkgs.runCommand "tsugumi-julia-template-check" { } ''
-        test -s "${write.run}/lib/main.so"
+        test -s "${write.run}/lib/card.so"
         test -s "${write.api}/share/tsugumi/api/README.md"
         touch "$out"
       '';

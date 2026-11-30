@@ -1,7 +1,7 @@
 # Writing a Java Card
 
 This guide targets **the Card ABI (unreleased)**. The Card package contains
-`lib/main.so` and `lib/card.jar`. The native entry point starts an embedded
+`lib/card.so` and `lib/card.jar`. The native entry point starts an embedded
 Java 21 VM on the first valid call. With `reuseWorker`, the JVM and the Card's
 static fields stay live for the worker's lifetime.
 

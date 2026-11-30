@@ -290,7 +290,7 @@ class CardModule {
       CheckJulia(action);
     };
 
-    // Use addresses for ccall so the bridge remains private to main.so.
+    // Use addresses for ccall so the bridge remains private to card.so.
     char bridge[768];
     const int length = std::snprintf(
         bridge, sizeof(bridge),

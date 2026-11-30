@@ -1,7 +1,7 @@
 # Julia SDK for the Card ABI
 
 Put `main(input)` in `src/main.jl`. The SDK embeds Julia in the Card's
-`lib/main.so`.
+`lib/card.so`.
 
 ```nix
 { params, inputs }:

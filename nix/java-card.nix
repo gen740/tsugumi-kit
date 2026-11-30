@@ -133,7 +133,7 @@ let
           "-DTSUGUMI_JAVA_CLASSPATH=\"$out/lib/card.jar:$TSUGUMI_JAVA_CLASSPATH\"" \
           ${generated}/card_adapter.cc ${../sdk/java/host.cc} ${runtime}/lib/libtsugumi_abi.a \
           "${vm}/lib/${vmLibrary}" -Wl,-rpath,"${vm}/lib" \
-          -pthread ${lib.optionalString (!isDarwin) "-ldl"} -o "$out/lib/main.so"
+          -pthread ${lib.optionalString (!isDarwin) "-ldl"} -o "$out/lib/card.so"
       '';
   javaApi =
     args:

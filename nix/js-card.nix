@@ -162,7 +162,7 @@ let
           "${sdk}/node_card.cc" "${bindings}/native/card_adapter.cc" \
           "${runtime}/lib/libtsugumi_abi.a" "''${libraries[0]}" -Wl,-rpath,"${libnode}/lib" -luv \
           "${process}/lib/${processLibrary}" -Wl,-rpath,"${process}/lib" \
-          -pthread ${lib.optionalString (!isDarwin) "-ldl"} -o "$out/lib/main.so"
+          -pthread ${lib.optionalString (!isDarwin) "-ldl"} -o "$out/lib/card.so"
       '';
   jsApi =
     args:

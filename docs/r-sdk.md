@@ -1,7 +1,7 @@
 # R SDK for the Card ABI
 
 Put `main(input)` in `src/main.R`. The SDK embeds R in the Card's
-`lib/main.so`.
+`lib/card.so`.
 
 ```nix
 { params, inputs }:

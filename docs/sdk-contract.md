@@ -37,7 +37,7 @@ as a signed integer before applying the minus sign.
 Use the types to generate declarations and embed values in `run` as a typed
 constant. The check must assert that changing a value with the same type keeps
 the `api.drvPath` stable and changes `run.drvPath`. The library lives at
-`lib/main.so`. Export the single entry point `tsugumi_main`.
+`lib/card.so`. Export the single entry point `tsugumi_main`.
 A definition can return Nix exports and can build variants by returning
 `run = [ { label = "…"; run = …; } ];`.
 

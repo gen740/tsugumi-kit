@@ -9,7 +9,7 @@
     {
       checks.rubyAbi = pkgs.callPackage ../tests/ruby/check.nix { inherit kit; };
       checks.rubyWriteTextTemplate = pkgs.runCommand "tsugumi-ruby-template-check" { } ''
-        test -s "${write.run}/lib/main.so"
+        test -s "${write.run}/lib/card.so"
         test -s "${write.api}/share/tsugumi/api/README.md"
         touch "$out"
       '';

@@ -46,8 +46,8 @@ pkgs.runCommandCC "tsugumi-${name}-contract-check"
     $CXX -std=c++2c -Wall -Wextra -Werror -I. -I"$include" \
       "$tests/wire.cc" fake_host.o legacy.o -pthread -ldl -o fake-host
     mkdir work
-    (cd work && HOME="$PWD" ../fake-host "${card}/lib/main.so" \
-      ${pkgs.lib.optionalString (secondCard != null) ''"${secondCard}/lib/main.so"''})
+    (cd work && HOME="$PWD" ../fake-host "${card}/lib/card.so" \
+      ${pkgs.lib.optionalString (secondCard != null) ''"${secondCard}/lib/card.so"''})
     test -s "${api}/share/tsugumi/api/README.md"
     touch "$out"
   ''

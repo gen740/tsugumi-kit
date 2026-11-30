@@ -185,7 +185,7 @@ let
           -shared "''${toolPathObject[@]}" "''${link[@]}" -I${generated}/include -I${runtime}/include \
           -I${cpp}/src -I${sdk} ${generated}/src/card_glue.cc ${sdk}/adapter.cc ${sdk}/json_codec.cc embed.o \
           ${runtime}/lib/libtsugumi_abi.a "''${rubyLibs[@]}" -pthread \
-          "${process}/lib/${processLibrary}" -Wl,-rpath,"${process}/lib" -o "$out/lib/main.so"
+          "${process}/lib/${processLibrary}" -Wl,-rpath,"${process}/lib" -o "$out/lib/card.so"
       '';
   rubyApi =
     args:

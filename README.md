@@ -3,7 +3,7 @@
 The default SDKs and example templates for [Tsugumi](https://github.com/gen740/Tsugumi).
 
 Tsugumi's core knows no programming language. A Card reaches the core only
-through the **Card ABI**: a `lib/main.so` that exports `tsugumi_main`, built by a
+through the **Card ABI**: a `lib/card.so` that exports `tsugumi_main`, built by a
 Nix entry point that the Card's `default.nix` calls. Everything language-specific
 lives in an SDK, and any SDK that implements the Card ABI can be used, including
 one you write yourself.
@@ -13,7 +13,7 @@ one you write yourself.
 | Term | Meaning |
 | --- | --- |
 | **Card ABI** | The contract between Tsugumi's core and an SDK. `tsugumi_main` receives borrowed input spans and returns a `CardResult` FlatBuffer in host-allocated storage. The host effects table provides allocation and other services. |
-| **_language_ SDK** (C++ SDK, Python SDK, …) | One swappable part for one language: the Nix builder that turns a Card's source and schemas into `lib/main.so`, the code generator for the typed entry (`card.hh` and `tsugumi_main`), the runtime library (`card::display::send`, `cancelled()`, `remaining_ms()`, an embedded interpreter where needed) and its documentation. |
+| **_language_ SDK** (C++ SDK, Python SDK, …) | One swappable part for one language: the Nix builder that turns a Card's source and schemas into `lib/card.so`, the code generator for the typed entry (`card.hh` and `tsugumi_main`), the runtime library (`card::display::send`, `cancelled()`, `remaining_ms()`, an embedded interpreter where needed) and its documentation. |
 | **tsugumi-kit** | This repository: the default SDKs and the example templates. |
 
 "SDK" always means one language's part. It never refers to this repository as a
@@ -74,7 +74,7 @@ in
 
 The worker starts with `PATH` unset. When `tools` is nonempty, the SDK sets
 `PATH` to the absolute path of the Card package's `bin` directory as
-`lib/main.so` loads. An empty `tools` list leaves `PATH` unset.
+`lib/card.so` loads. An empty `tools` list leaves `PATH` unset.
 If two packages provide the same command, the first package in `tools` wins.
 Start commands directly with their argument arrays. To use shell syntax,
 declare a shell package and invoke its executable
