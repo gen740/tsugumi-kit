@@ -27,5 +27,9 @@
       }
     ],
     "connections": []
-  }
+  },
+  "runWorkerLimit": 4096,
+  "maxConcurrency": 4,
+  "nixJobs": 0,
+  "nixCores": 0
 }
