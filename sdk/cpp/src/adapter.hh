@@ -2,6 +2,7 @@
 
 #include <flatbuffers/flatbuffers.h>
 
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -110,7 +111,7 @@ class Input {
     tsugumi_bytes bytes;
   };
 
-  auto ReadPort(std::string_view name) -> std::optional<Port>;
+  auto ReadPort(std::string_view name) -> Port;
   auto CheckConsumed() const -> void;
 
   template <class Table>
@@ -127,66 +128,59 @@ class Input {
 
  private:
   std::vector<std::unique_ptr<Buffer>> aligned_;
+  std::optional<std::pair<std::string_view, Port>> single_;
   std::unordered_map<std::string_view, Port> ports_;
 };
 
 auto CheckSchema(const Input::Port& port, std::string_view schema,
                  std::string_view name) -> void;
 
-template <class Table>
-auto WritePort(Tsugumi::Card::CardResultT& result, std::string_view name,
-               const std::optional<typename Table::NativeTableType>& value,
-               bool required,
-               bool (*valid)(const typename Table::NativeTableType&)) -> void {
-  if (!value) {
-    if (required) {
-      Reject(FailureKind::output_invalid,
-             "Missing output " + std::string(name));
+// Generated adapters write each declared output at most once.
+template <size_t N>
+class OutputPorts {
+ public:
+  explicit OutputPorts(flatbuffers::FlatBufferBuilder& builder)
+      : builder_(builder) {}
+
+  template <class Table>
+  auto Write(std::string_view name,
+             const std::optional<typename Table::NativeTableType>& value,
+             bool required,
+             bool (*valid)(const typename Table::NativeTableType&)) -> void {
+    if (!value) {
+      if (required)
+        Reject(FailureKind::output_invalid,
+               "Missing output " + std::string(name));
+      return;
     }
-    return;
-  }
-  auto port = std::make_unique<Tsugumi::Card::CardPortT>();
-  port->name = name;
-  if (!valid(*value)) {
-    Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
-  }
-  flatbuffers::FlatBufferBuilder builder;
-  builder.Finish(Table::Pack(builder, &*value));
-  flatbuffers::Verifier verifier(builder.GetBufferPointer(), builder.GetSize());
-  if (!verifier.VerifyBuffer<Table>()) {
-    Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
-  }
-  port->bytes.assign(builder.GetBufferPointer(),
-                     builder.GetBufferPointer() + builder.GetSize());
-  result.outputs.push_back(std::move(port));
-}
+    if (!valid(*value))
+      Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
 
-template <class Table>
-auto WriteWirePort(flatbuffers::FlatBufferBuilder& result,
-                   std::string_view name,
-                   const std::optional<typename Table::NativeTableType>& value,
-                   bool required,
-                   bool (*valid)(const typename Table::NativeTableType&))
-    -> flatbuffers::Offset<Tsugumi::Card::CardPort> {
-  if (!value) {
-    if (required)
-      Reject(FailureKind::output_invalid,
-             "Missing output " + std::string(name));
-    return {};
+    flatbuffers::FlatBufferBuilder payload;
+    payload.Finish(Table::Pack(payload, &*value));
+    flatbuffers::Verifier verifier(payload.GetBufferPointer(), payload.GetSize());
+    if (!verifier.VerifyBuffer<Table>())
+      Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
+
+    ports_[count_++] = Tsugumi::Card::CreateCardPort(
+        builder_, builder_.CreateString(name), {},
+        builder_.CreateVector(payload.GetBufferPointer(), payload.GetSize()));
   }
-  if (!valid(*value))
-    Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
 
-  flatbuffers::FlatBufferBuilder payload;
-  payload.Finish(Table::Pack(payload, &*value));
-  flatbuffers::Verifier verifier(payload.GetBufferPointer(), payload.GetSize());
-  if (!verifier.VerifyBuffer<Table>())
-    Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
+  auto Finish() -> void {
+    builder_.Finish(Tsugumi::Card::CreateCardResult(
+        builder_, builder_.CreateVector(ports_.data(), count_)));
+  }
 
-  return Tsugumi::Card::CreateCardPort(
-      result, result.CreateString(name), {},
-      result.CreateVector(payload.GetBufferPointer(), payload.GetSize()));
-}
+  auto FinishFailure(const Tsugumi::Card::CardResultT& failure) -> void {
+    builder_.Finish(Tsugumi::Card::CardResult::Pack(builder_, &failure));
+  }
+
+ private:
+  flatbuffers::FlatBufferBuilder& builder_;
+  std::array<flatbuffers::Offset<Tsugumi::Card::CardPort>, N> ports_;
+  size_t count_ = 0;
+};
 
 // The open failure message for an Artifact ID of 16 bytes.
 auto ArtifactUnavailable(const uint8_t* id) -> std::string;

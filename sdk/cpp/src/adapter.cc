@@ -240,17 +240,23 @@ Input::Input(const tsugumi_call& call) {
     const Port port{
         input.schema ? std::string_view(input.schema) : std::string_view{},
         input.bytes};
-    if (!ports_.emplace(input.name, port).second) {
+    if (call.input_count == 1) {
+      single_.emplace(input.name, port);
+    } else if (!ports_.emplace(input.name, port).second) {
       Reject(FailureKind::input_invalid,
              "Duplicate input " + std::string(input.name));
     }
   }
 }
 
-auto Input::ReadPort(std::string_view name) -> std::optional<Port> {
-  const auto node = ports_.extract(name);
-  if (node.empty()) return std::nullopt;
-  return node.mapped();
+auto Input::ReadPort(std::string_view name) -> Port {
+  if (single_ && single_->first == name) {
+    const auto port = single_->second;
+    single_.reset();
+    return port;
+  }
+  if (auto node = ports_.extract(name); !node.empty()) return node.mapped();
+  Reject(FailureKind::input_missing, "Missing input " + std::string(name));
 }
 
 auto CheckSchema(const Input::Port& port, std::string_view schema,
@@ -262,7 +268,7 @@ auto CheckSchema(const Input::Port& port, std::string_view schema,
 }
 
 auto Input::CheckConsumed() const -> void {
-  if (!ports_.empty()) {
+  if (single_ || !ports_.empty()) {
     Reject(FailureKind::input_invalid, "Unknown input port");
   }
 }

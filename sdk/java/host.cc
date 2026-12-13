@@ -482,17 +482,14 @@ auto CheckInputs(const tsugumi_call& call, std::span<const JavaInput> catalog)
   for (const auto& candidate : catalog) {
     if (!seen.insert(candidate.name).second) continue;
     const auto port = input.ReadPort(candidate.name);
-    if (!port)
-      Reject(FailureKind::input_missing,
-             "Missing input " + std::string(candidate.name));
     const bool legacy_single =
-        port->schema.data() == nullptr &&
+        port.schema.data() == nullptr &&
         std::ranges::count(catalog, candidate.name, &JavaInput::name) == 1;
     const auto match = std::ranges::find_if(catalog, [&](const auto& option) {
       return option.name == candidate.name &&
-             (legacy_single || option.schema == port->schema);
+             (legacy_single || option.schema == port.schema);
     });
-    if (match == catalog.end() || !match->verify(Buffer(port->bytes))) {
+    if (match == catalog.end() || !match->verify(Buffer(port.bytes))) {
       Reject(FailureKind::input_invalid,
              "Invalid schema or FlatBuffer for " + std::string(candidate.name));
     }

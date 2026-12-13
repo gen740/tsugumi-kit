@@ -349,8 +349,8 @@ auto CallDispatch(PyObject* dispatch, const PythonInput& input) -> PyObject* {
   return PyObject_CallFunctionObjArgs(dispatch, ports.get(), nullptr);
 }
 
-auto ReadResult(PyObject* value) -> Tsugumi::Card::CardResultT {
-  Tsugumi::Card::CardResultT result;
+auto ReadResult(PyObject* value, flatbuffers::FlatBufferBuilder& builder,
+                OutputCheck check) -> void {
   if (PyBytes_Check(value)) {
     const Buffer buffer(
         {reinterpret_cast<const uint8_t*>(PyBytes_AS_STRING(value)),
@@ -359,12 +359,16 @@ auto ReadResult(PyObject* value) -> Tsugumi::Card::CardResultT {
     if (!failure)
       Reject(FailureKind::worker_failed,
              "Invalid CardFailure from the Python SDK");
+    Tsugumi::Card::CardResultT result;
     result.failure = std::make_unique<Tsugumi::Card::CardFailureT>();
     failure->UnPackTo(result.failure.get());
-    return result;
+    builder.Finish(Tsugumi::Card::CardResult::Pack(builder, &result));
+    return;
   }
   if (!PyList_Check(value))
     Reject(FailureKind::worker_failed, "Invalid result from the Python SDK");
+  std::vector<flatbuffers::Offset<Tsugumi::Card::CardPort>> outputs;
+  outputs.reserve(PyList_GET_SIZE(value));
   for (Py_ssize_t i = 0; i < PyList_GET_SIZE(value); ++i) {
     const char* name;
     PyObject* data;
@@ -377,17 +381,18 @@ auto ReadResult(PyObject* value) -> Tsugumi::Card::CardResultT {
     const auto* bytes =
         reinterpret_cast<const uint8_t*>(PyBytes_AS_STRING(data));
     const size_t size = PyBytes_GET_SIZE(data);
-    auto port = std::make_unique<Tsugumi::Card::CardPortT>();
-    port->name = name;
-    port->bytes.assign(bytes, bytes + size);
-    result.outputs.push_back(std::move(port));
+    check(name, {bytes, size});
+    outputs.push_back(Tsugumi::Card::CreateCardPort(
+        builder, builder.CreateString(name), {}, builder.CreateVector(bytes, size)));
   }
-  return result;
+  builder.Finish(Tsugumi::Card::CreateCardResult(
+      builder, builder.CreateVector(outputs)));
 }
 
 }  // namespace
 
-auto RunPython(const PythonInput& input) -> Tsugumi::Card::CardResultT {
+auto RunPython(const PythonInput& input, flatbuffers::FlatBufferBuilder& builder,
+               OutputCheck check) -> void {
   const auto* error = tsugumi_python_initialize();
   if (*error) Reject(FailureKind::worker_failed, error);
 
@@ -404,7 +409,7 @@ auto RunPython(const PythonInput& input) -> Tsugumi::Card::CardResultT {
     PyErr_WriteUnraisable(nullptr);
     Reject(FailureKind::worker_failed, "Cannot run the Python Card adapter");
   }
-  return ReadResult(value.get());
+  ReadResult(value.get(), builder, check);
 }
 
 }  // namespace tsugumi::abi

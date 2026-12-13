@@ -226,21 +226,19 @@ def cpp_adapter(card, names, output_schema):
     ]
     for port in card.inputs:
         name = json.dumps(port.name)
-        body.extend([f"    if (const auto entry = input.ReadPort({name})) {{",
-                     "      const Buffer payload(entry->bytes);"])
+        body.extend(["    {", f"      const auto entry = input.ReadPort({name});",
+                     "      const Buffer payload(entry.bytes);"])
         for index, member in enumerate(port.candidates):
             keyword = "if" if index == 0 else "else if"
-            legacy = "entry->schema.data() == nullptr || " if len(port.candidates) == 1 else ""
+            legacy = "entry.schema.data() == nullptr || " if len(port.candidates) == 1 else ""
             body += [
-                f'      {keyword} ({legacy}entry->schema == "{member.schema}") {{',
+                f'      {keyword} ({legacy}entry.schema == "{member.schema}") {{',
                 f"        if (!payload.Verify<{cpp_type(member.type, names)}>())",
                 f'          Reject(FailureKind::input_invalid, "Invalid FlatBuffer for " + std::string({name}));',
                 "      }",
             ]
         body += [
             f'      else Reject(FailureKind::input_invalid, "Unknown schema for " + std::string({name}));',
-            '    } else {',
-            f'      Reject(FailureKind::input_missing, "Missing input " + std::string({name}));',
             '    }',
         ]
     body += [

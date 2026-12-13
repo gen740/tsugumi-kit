@@ -11,11 +11,8 @@ class PythonInput {
 
   explicit PythonInput(const tsugumi_call& call) : input_(call) {}
 
-  auto Take(std::string_view name) -> std::optional<Input::Port> {
-    const auto port = input_.ReadPort(name);
-    if (!port)
-      Reject(FailureKind::input_missing, "Missing input " + std::string(name));
-    return port;
+  auto Take(std::string_view name) -> Input::Port {
+    return input_.ReadPort(name);
   }
 
   template <class Table>
@@ -37,19 +34,21 @@ class PythonInput {
   std::vector<Port> ports_;
 };
 
-auto RunPython(const PythonInput& input) -> Tsugumi::Card::CardResultT;
+using OutputCheck = auto (*)(std::string_view, tsugumi_bytes) -> void;
+auto RunPython(const PythonInput& input, flatbuffers::FlatBufferBuilder& builder,
+               OutputCheck check) -> void;
 
 template <class Table>
-auto VerifyOutput(Tsugumi::Card::CardPortT& port,
+auto VerifyOutput(std::string_view name, tsugumi_bytes bytes,
                   bool (*valid)(const typename Table::NativeTableType&))
     -> void {
-  const Buffer buffer({port.bytes.data(), port.bytes.size()});
+  const Buffer buffer(bytes);
   const auto* wire = buffer.Verify<Table>();
-  if (!wire) Reject(FailureKind::output_invalid, "Invalid output " + port.name);
+  if (!wire) Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
   typename Table::NativeTableType value;
   wire->UnPackTo(&value);
   if (!valid(value))
-    Reject(FailureKind::output_invalid, "Invalid output " + port.name);
+    Reject(FailureKind::output_invalid, "Invalid output " + std::string(name));
 }
 
 }  // namespace tsugumi::abi

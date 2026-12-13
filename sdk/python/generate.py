@@ -335,38 +335,39 @@ def generate_cpp(card, python_names, cpp_names, output_schema, out):
         "using namespace tsugumi::abi;",
         "",
         *validators(output_schema, [table(port.type) for port in card.outputs]),
-        "auto RunCard(const tsugumi_call& call) -> Tsugumi::Card::CardResultT {",
+        "auto RunCard(const tsugumi_call& call, flatbuffers::FlatBufferBuilder& builder) -> void {",
         "  PythonInput input(call);",
     ]
     for port in card.inputs:
         name = json.dumps(port.name)
-        lines += [f"  if (const auto entry = input.Take({name})) {{"]
+        lines += ["  {", f"    const auto entry = input.Take({name});"]
         if len(port.candidates) == 1:
             candidate, = port.candidates
             if candidate.schema:
-                lines += [f'    CheckSchema(*entry, "{candidate.schema}", {name});']
-            lines += [f'    input.Read<{table(candidate.type)}>({name}, *entry, "{candidate.schema}");']
+                lines += [f'    CheckSchema(entry, "{candidate.schema}", {name});']
+            lines += [f'    input.Read<{table(candidate.type)}>({name}, entry, "{candidate.schema}");']
         else:
             for index, candidate in enumerate(port.candidates):
                 condition = "if" if index == 0 else "else if"
-                lines += [f'    {condition} (entry->schema == "{candidate.schema}")',
-                          f'      input.Read<{table(candidate.type)}>({name}, *entry, "{candidate.schema}");']
+                lines += [f'    {condition} (entry.schema == "{candidate.schema}")',
+                          f'      input.Read<{table(candidate.type)}>({name}, entry, "{candidate.schema}");']
             lines += ['    else Reject(FailureKind::input_invalid, "Unknown schema for " + std::string('
                       f"{name}));"]
         lines.append("  }")
-    lines += ["  input.CheckConsumed();", "  auto result = RunPython(input);"]
-    if card.outputs:
-        lines.append("  for (auto& port : result.outputs) {")
-        for port in card.outputs:
-            lines += [
-                f"    if (port->name == {json.dumps(port.name)}) {{",
-                f"      VerifyOutput<{table(port.type)}>(*port, ValidOutput);",
-                "      continue;",
-                "    }",
-            ]
-        lines += ['    Reject(FailureKind::output_invalid, "Unknown output " + port->name);', "  }"]
+    lines += [
+        "  input.CheckConsumed();",
+        "  RunPython(input, builder, [](std::string_view name, tsugumi_bytes bytes) {",
+    ]
+    for port in card.outputs:
+        lines += [
+            f"    if (name == {json.dumps(port.name)})",
+            f"      return VerifyOutput<{table(port.type)}>(name, bytes, ValidOutput);",
+        ]
+    if not card.outputs:
+        lines.append("    (void)bytes;")
     lines.extend([
-        "  return result;",
+        '    Reject(FailureKind::output_invalid, "Unknown output " + std::string(name));',
+        "  });",
         "}",
         "}  // namespace",
         "",

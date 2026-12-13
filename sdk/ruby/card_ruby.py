@@ -219,31 +219,31 @@ class Glue:
 def run_card(card, glue):
     cxx = glue.cxx
     lines = [
-        "auto RunCard(const tsugumi_call& call) -> CardResultT {",
+        "auto RunCard(const tsugumi_call& call, flatbuffers::FlatBufferBuilder& builder) -> void {",
+        f"  abi::OutputPorts<{len(card.outputs)}> result(builder);",
         "  abi::Input input(call);",
         "  Json values = Json::object();",
     ]
     for port in card.inputs:
         name = quote(port.name)
-        lines += [f"  if (const auto entry = input.ReadPort({name})) {{"]
+        lines += ["  {", f"    const auto entry = input.ReadPort({name});"]
         for index, (member, tag) in enumerate(zip(port.candidates, merge_names(port.candidates))):
-            value = f"Encode(abi::ReadValue<{cxx(member.type)}>(entry->bytes, {name}))"
+            value = f"Encode(abi::ReadValue<{cxx(member.type)}>(entry.bytes, {name}))"
             if len(port.candidates) > 1:
                 value = f'Json{{{{"type", {quote(tag)}}}, {{"value", {value}}}}}'
             keyword = "if" if index == 0 else "else if"
-            legacy = "entry->schema.data() == nullptr || " if len(port.candidates) == 1 else ""
-            lines += [f'    {keyword} ({legacy}entry->schema == "{member.schema}")',
+            legacy = "entry.schema.data() == nullptr || " if len(port.candidates) == 1 else ""
+            lines += [f'    {keyword} ({legacy}entry.schema == "{member.schema}")',
                       f"      values[{name}] = {value};"]
         lines += [f'    else abi::Reject(FailureKind::input_invalid, "Unknown schema for " + std::string({name}));',
-                  '  } else {',
-                  f'    abi::Reject(FailureKind::input_missing, "Missing input " + std::string({name}));',
                   '  }']
     lines += [
         "  input.CheckConsumed();",
-        '  const auto reply = InvokeRuby(Json{{"ports", std::move(values)}});',
-        '  if (reply.contains("failure")) return FailureResult(reply.at("failure"));',
+        '  Json request;',
+        '  request["ports"] = std::move(values);',
+        '  const auto reply = InvokeRuby(request);',
+        '  if (reply.contains("failure")) return result.FinishFailure(FailureResult(reply.at("failure")));',
         '  const auto& outputs = reply.at("outputs");',
-        "  CardResultT result;",
         "  try {",
         f"    CheckObject(outputs, {{{', '.join(quote(port.name) for port in card.outputs)}}});",
     ]
@@ -257,7 +257,7 @@ def run_card(card, glue):
             f"    std::optional<{native}> output_{index};",
             f"    if (const auto value = outputs.find({name}); value != outputs.end() && !value->is_null())",
             f"      output_{index} = {decode};",
-            f"    abi::WritePort<{table}>(result, {name}, output_{index}, {required}, ValidOutput);",
+            f"    result.Write<{table}>({name}, output_{index}, {required}, ValidOutput);",
         ]
     return lines + [
         "  } catch (const tsugumi::Failure&) {",
@@ -265,7 +265,7 @@ def run_card(card, glue):
         "  } catch (const std::exception& error) {",
         "    abi::Reject(FailureKind::output_invalid, error.what());",
         "  }",
-        "  return result;",
+        "  result.Finish();",
         "}",
     ]
 

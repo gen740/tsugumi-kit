@@ -306,20 +306,18 @@ def generate(card, schemas, names, output_schema):
     write = []
     for port in card.inputs:
         name = quote(port.name)
-        read += [f"  if (const auto entry = buffer.ReadPort({name})) {{"]
+        read += ["  {", f"    const auto entry = buffer.ReadPort({name});"]
         for index, (member, tag) in enumerate(zip(port.candidates, merge_tags(port.candidates))):
-            value = f"To{codecs.use(member.type)}(ReadValue<{codecs.cpp(member.type)}>(entry->bytes, {name}))"
+            value = f"To{codecs.use(member.type)}(ReadValue<{codecs.cpp(member.type)}>(entry.bytes, {name}))"
             if len(port.candidates) > 1:
                 value = f'Json{{{{"type", {quote(tag)}}}, {{"value", {value}}}}}'
             keyword = "if" if index == 0 else "else if"
-            legacy = "entry->schema.data() == nullptr || " if len(port.candidates) == 1 else ""
-            read += [f'    {keyword} ({legacy}entry->schema == "{member.schema}")',
+            legacy = "entry.schema.data() == nullptr || " if len(port.candidates) == 1 else ""
+            read += [f'    {keyword} ({legacy}entry.schema == "{member.schema}")',
                      f"      ports[{name}] = {value};"]
         read += [f'    else Reject(FailureKind::input_invalid, "Unknown schema for " + std::string({name}));',
-                 '  } else {',
-                 f'    Reject(FailureKind::input_missing, "Missing input " + std::string({name}));',
                  '  }']
-    read += ["  buffer.CheckConsumed();", '  input = Json{{"ports", std::move(ports)}};']
+    read += ["  buffer.CheckConsumed();", '  input["ports"] = std::move(ports);']
     for port in card.outputs:
         name = quote(port.name)
         required = str(port.required).lower()
@@ -331,7 +329,7 @@ def generate(card, schemas, names, output_schema):
             f"      if (!item->is_null()) port = From{codecs.use(port.type)}(*item);",
             "      output.erase(item);",
             "    }",
-            f"    WritePort<{codecs.cpp(port.type)}>(result, {name}, port, {required}, ValidOutput);",
+            f"    result.Write<{codecs.cpp(port.type)}>({name}, port, {required}, ValidOutput);",
             "  }",
         ]
     visits = validators(output_schema, (codecs.cpp(port.type) for port in card.outputs))
@@ -351,8 +349,8 @@ using namespace tsugumi::r;
 
 """ + codecs.emit() + "\n\n" + "\n".join(visits) + """
 
-auto RunCard(const tsugumi_call& call) -> Tsugumi::Card::CardResultT {
-  Tsugumi::Card::CardResultT result;
+auto RunCard(const tsugumi_call& call, flatbuffers::FlatBufferBuilder& builder) -> void {
+  OutputPorts<""" + str(len(card.outputs)) + """> result(builder);
   Json input;
   try {
     Input buffer(call);
@@ -363,7 +361,7 @@ auto RunCard(const tsugumi_call& call) -> Tsugumi::Card::CardResultT {
   }
   auto reply = RunR(input);
   if (const auto failure = reply.find("failure"); failure != reply.end())
-    return ReadFailure(*failure);
+    return result.FinishFailure(ReadFailure(*failure));
   try {
     auto& output = reply.at("output");
 """ + "\n".join("  " + line for line in write) + """
@@ -374,7 +372,7 @@ auto RunCard(const tsugumi_call& call) -> Tsugumi::Card::CardResultT {
   } catch (const std::invalid_argument& error) {
     Reject(FailureKind::output_invalid, error.what());
   }
-  return result;
+  result.Finish();
 }
 
 }  // namespace
